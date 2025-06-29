@@ -29,16 +29,22 @@ The following charts evaluate the performance of the Aggressive vs. Conservative
 
 ### **Quantitative Analysis of Learned Strategies**
 
-The following charts analyze the practical outcomes of the final, learned policies by measuring performance on key tasks specific to the simulation. These custom metrics were generated using the corrected `StatsRecorder` implementation.
+The following charts analyze the practical outcomes of the final, learned policies by measuring performance on key tasks specific to the simulation. These custom metrics were generated from the `v4_GAMMA` run using the corrected `StatsRecorder` implementation, providing a statistical summary of each strategy's effectiveness.
 
 #### Chart 5: Nectar Obtained per Episode (Strategy Efficacy)
 
-![Box Plot of Nectar Obtained](URL_for_your_nectar_boxplot.png)
+![Chart_5_Nectar_Obtained](https://github.com/user-attachments/assets/6b92294c-e94f-4992-b475-0d234ce570e3)
 
-**Analysis:** This box plot compares the distribution of total nectar collected per agent at the end of each episode. This metric directly measures task success. The Aggressive agents show a vastly superior median nectar collection and a much wider distribution, proving they consistently executed the core task of finding and drinking nectar. The Conservative agents have a median near zero, providing clear quantitative evidence that their strategy rarely led to successful feeding.
+**Analysis:** This box plot provides a definitive measure of task success. The results are unequivocal. The Aggressive agent's plot shows a median nectar collection of approximately 1.0, with a wide distribution and numerous high-value outliers, indicating it consistently and successfully executed the core task of finding and drinking nectar. In stark contrast, the Conservative agent's data is collapsed into a single line at zero. This quantitatively confirms that its strategy was a near-total failure, as it almost never managed to collect any resources.
 
 #### Chart 6: Energy Efficiency (Strategic Nuance)
 
-![Box Plot of Energy Efficiency](URL_for_your_efficiency_boxplot.png)
+![Chart_6_Energy_Efficiency](https://github.com/user-attachments/assets/eb671713-6393-49eb-96d1-99accb04d50d)
 
-**Analysis:** Energy efficiency is calculated as `Nectar Obtained / Steps Survived`. This chart reveals a more nuanced insight into the strategies. While the Aggressive strategy was dominant, the few successful outliers for the Conservative agent show a very high efficiency. This suggests that the Conservative strategy, *when it worked*, was indeed energy-efficient. However, its fundamental failure was its inability to reliably find nectar in the first place, making it non-viable in a competitive setting. The Aggressive agent's efficiency is lower on average but far more consistent, as it successfully traded some energy for a much higher chance of securing resources.
+**Analysis:** Energy efficiency, calculated as `Nectar Obtained / Steps Survived`, further highlights the Aggressive agent's dominance. Because the Conservative agent rarely obtained any nectar, its efficiency was effectively zero in almost all episodes. The Aggressive agent, being the only one to consistently complete the primary task, was therefore also the only one to achieve any meaningful efficiency. This chart refutes any hypothesis that the Conservative agent's "safer" strategy would yield a more efficient outcome; without resources, there is no efficiency to measure.
+
+#### Chart 7: Survival Time per Episode (Competitive Viability)
+
+![Chart_7_Survival_Time](https://github.com/user-attachments/assets/6c79d0a2-0067-4eb0-a0d4-65dcf200a446)
+
+**Analysis:** This chart is perhaps the most revealing. It directly contrasts the agents' ability to survive, the ultimate goal of the simulation. The Aggressive agent demonstrates a significantly higher median survival time (approx. 2300 steps) compared to the Conservative agent (approx. 1700 steps). This proves that the proactive, resource-gathering strategy was far more successful for long-term survival than the passive, energy-hoarding one. Furthermore, the Aggressive agent's plot shows numerous high-value outliers, representing episodes where it completely dominated. The Conservative agent's lack of high outliers confirms it never achieved a dominant win. The "safer" strategy was, in fact, the losing one.
