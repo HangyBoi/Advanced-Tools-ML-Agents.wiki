@@ -19,7 +19,10 @@ To compare different behaviors, a strategy pattern was implemented. The `IReward
 2.  **`ConservativeStrategy.cs`:** Provides a weaker, long-range ("Warm Zone") reward for being within 4 meters of a flower, encouraging a more cautious search pattern.
 
 ### Environment & Curriculum
-The environment consists of four large floating islands, each populated with flower locations. The `SimulationManager.cs` script manages the training curriculum:
+The environment consists of four large floating islands, each populated with flower locations. <br>
+The `SimulationManager.cs` script acts as the central coordinator, orchestrating episode resets and applying the curriculum settings for all agents, ensuring a consistent and controlled experimental environment.
+
+The training curriculum consists of:
 - **Lesson-based difficulty:** Adjusts flower density and agent energy.
 - **Lesson-based spawning:** In early lessons, agents are frequently spawned directly in front of active flowers to accelerate the discovery of the nectar-drinking mechanic. In the final lesson, all spawns are random, providing a comprehensive test of the learned policy.
 
