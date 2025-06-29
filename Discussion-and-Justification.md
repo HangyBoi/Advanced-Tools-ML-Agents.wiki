@@ -206,16 +206,101 @@ public override void CollectObservations(VectorSensor sensor)
 
 ---
 
-### Foundations and Academic Context
+### V. Broader Context
+
+#### Foundations and Academic Context
 
 This project stands on the shoulders of existing work.
--   The initial prototype, agent rigging, and core flight mechanics were based on the **official Unity ML-Agents: Hummingbirds tutorial**, which provided an excellent starting point for the project.
+-   The initial prototype, agent setup, and core flight mechanics were based on the **official Unity ML-Agents: Hummingbirds tutorial**, which provided an excellent starting point for the project.
 -   Advanced features such as curriculum learning, reward shaping, and model configuration were implemented by studying the **official ML-Agents documentation** and open-source examples.
--   The design of the competing reward functions is a form of **reward shaping**, a well-established technique in RL. As described by Ng, Harada, and Russell (1999), well-designed shaping rewards can significantly speed up learning. This project extends that concept to intentionally create and compare two different, competing optimal policies.
+-   The design of the competing reward functions is a form of reward shaping, a well-established technique in RL. As described by Ng, Harada, and Russell (1999), well-designed shaping rewards can significantly speed up learning. This project extends that concept to intentionally create and compare two different optimal policies.
 
 > *Source: Ng, A. Y., Harada, D., & Russell, S. (1999). Policy invariance under reward transformations: Theory and application to reward shaping. In ICML (Vol. 99, pp. 278-287).*
+> Source: Unity Technologies. (2023). ML-Agents Toolkit Documentation. Retrieved from [https://github.com/Unity-Technologies/ml-agents/tree/develop/docs](https://www.google.com/url?sa=E&q=https%3A%2F%2Fgithub.com%2FUnity-Technologies%2Fml-agents%2Ftree%2Fdevelop%2Fdocs)
 
----
+#### Computational Complexity
+The project's performance is governed by two key algorithms with different complexity profiles:
 
-### Computational Complexity
-The primary computational load during agent decision-making is the `UpdateNearestFlower()` method. In its current implementation, the agent iterates through every flower in its assigned `FlowerArea` to find the closest active one. If N is the number of flowers in an area, the time complexity of this search is **O(N)**. While efficient for the current scale, in an environment with thousands of flowers, a more optimized spatial partitioning structure like a k-d tree could reduce the search complexity to O(log N).
+1.  **Initialization Complexity:** During startup, the `FlowerArea.FindChildFlowers()` method is called. This is a recursive tree-traversal algorithm that explores the scene hierarchy to locate all `Flower` components. Its time complexity is **O(T)**, where **T** is the total number of `Transform` objects that are children of the `FlowerArea`. As this runs only once at the beginning of the simulation, its impact on overall performance is negligible.
+
+<details>
+<summary><b>Click to see the Recursive-Tree Algorithm in `FlowerArea.FindChildFlowers()`</b></summary>
+
+```csharp
+    private void FindChildFlowers(Transform parent)
+    {
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform child = parent.GetChild(i);
+
+            if (child.CompareTag("Flower_Plant"))
+            {
+                // Found a flower plant, add it to the list
+                flowerPlants.Add(child.gameObject);
+
+                // Look for flowers within this flower plant
+                FindChildFlowers(child);
+            }
+            else
+            {
+                // Not a flower plant, look for a Flower component
+                Flower flower = child.GetComponent<Flower>();
+
+                if (flower != null)
+                {
+                    // Found a flower, add it to the list
+                    Flowers.Add(flower);
+
+                    // Note: there are no flowers that are children of other flowers
+                }
+                else
+                {
+                    // Flower component not found, check children recursively
+                    FindChildFlowers(child);
+                }
+            }
+        }
+    }
+```
+</details>
+
+2.  **Runtime Complexity:** The primary computational load during agent decision-making is the `HummingbirdAgent.UpdateNearestFlower()` method. In its current implementation, the agent iterates through every flower in its assigned `FlowerArea` to find the closest one with nectar. If **N** is the number of flowers in an area, the time complexity of this search is **O(N)**. While efficient for the current scale, in an environment with thousands of flowers, a more optimized spatial partitioning structure like a k-d tree could be implemented to reduce the search complexity to **O(log N)**.
+
+<details>
+<summary><b>Click to see the Decision-Making Algorithm in `HummingbirdAgent.UpdateNearestFlower()`</b></summary>
+
+```csharp
+    public void UpdateNearestFlower()
+    {
+        // Set nearest flower to null to ensure a fresh search
+        nearestFlower = null;
+
+        foreach (Flower flower in flowerArea.Flowers)
+        {
+            // If the flower's GameObject is not active in the scene, skip it.
+            if (!flower.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            // If this is the first flower or the current flower is closer than the previous nearest
+            if (nearestFlower == null && flower.HasNectar)
+            {
+                // No current nearest flower, set this one as the nearest
+                nearestFlower = flower;
+            }
+            else if (flower.HasNectar)
+            {
+                // Calculate distance to this flower and distance to the current nearest flower
+                float distanceToFlower = Vector3.Distance(flower.transform.position, beakTip.position);
+                float distanceToCurrentNearestFlower = Vector3.Distance(nearestFlower.transform.position, beakTip.position);
+
+                // If current flower is empty OR this flower is closer, update the nearest flower
+                if (!nearestFlower.HasNectar || distanceToFlower < distanceToCurrentNearestFlower)
+                {
+                    nearestFlower = flower;
+                }
+            }
+        }
+    }
+```
