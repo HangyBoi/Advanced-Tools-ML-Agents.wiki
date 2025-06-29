@@ -77,5 +77,5 @@ environment_parameters:
 
 ---
 
-![Unity Scene Hierarchy](URL_WILL_BE_GENERATED_BY_GITHUB)
+![scene_hierarchy](https://github.com/user-attachments/assets/460f3a56-37f2-459c-a556-e67da7a1bfad)
 *A view of the scene hierarchy, showing the modular structure of the `FlowerArea` parent objects which contain all trainable flower prefabs.*
