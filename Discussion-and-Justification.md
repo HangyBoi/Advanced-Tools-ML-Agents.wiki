@@ -67,6 +67,12 @@ public class ConservativeStrategy : IRewardStrategy
 ```
 </details>
 
+#### The Challenge of Local Optima
+
+A key challenge in reinforcement learning is avoiding **local optima**—states where an agent receives a stable, positive reward for a behavior that is not the true overall goal. The "staring at the sky" behavior from early tests was a classic example.
+
+However, even in the final design, both agents can fall into simpler local optima. For instance, a Conservative agent might learn that hovering slowly near the ground is the safest way to maximize its reward from the `TimePenalty` and proximity bonus, even if it never drinks. It finds a solution that is "good enough" to get a decent score, but fails to achieve the ultimate goal of winning.
+
 ---
 
 ### III. The Learning Journey
@@ -123,8 +129,8 @@ MoveToSafeRandomPosition(inFrontOfFlower);
 </details>
 
 <details>
-
 <summary><b>Click to see the Curriculum Logic in `SimulationManager.ApplyCurriculum()`</b></summary>
+
 ```csharp
 // This method is called at the start of every new episode.
 private void ApplyCurriculum()
@@ -151,36 +157,54 @@ private void ApplyCurriculum()
     }
 }
 ```
-
 </details>
 
-**2. Agent Perception Model:** The agent's ability to learn is entirely dependent on the information it receives. Two observations are critical for successful nectar drinking. The first tells the agent if it is positioned correctly *relative* to the flower's opening, while the second tells it if its beak is *aimed* correctly. The negative sign is crucial, as it transforms the flower's `up` vector into an `into` vector for targeting.
+**2. Agent Perception Model:** The agent's ability to learn is entirely dependent on the information it receives. The observation vector was carefully designed to provide all necessary information for flight, navigation, and energy management, totaling 11 observations.
 
 <details>
 <summary><b>Click to see the Perception Logic in `HummingbirdAgent.CollectObservations()`</b></summary>
 
 ```csharp
-// Get a vector from the beak tip to the nearest flower
-Vector3 toFlower = nearestFlower.FlowerCenterPosition - beakTip.position;
+public override void CollectObservations(VectorSensor sensor)
+{
+    // If nearest flower is null, observe an empty array and return early.
+    if (nearestFlower == null)
+    {
+        sensor.AddObservation(new float[11]);
+        return;
+    }
 
-// Observe if the agent is positioned correctly to approach the flower opening
-// This value is +1 when the agent is directly in front of the flower.
-sensor.AddObservation(Vector3.Dot(toFlower.normalized, -nearestFlower.FlowerUpVector.normalized));
+    // Observe the agent's local rotation (4 observations: Quaternion x, y, z, w)
+    // Provides spatial orientation.
+    sensor.AddObservation(transform.localRotation.normalized);
 
-// Observe if the agent's beak is aimed correctly into the flower opening
-// This value is +1 when the beak is pointing straight at the nectar.
-// NOTE: The negative sign on FlowerUpVector is critical for correct targeting.
-sensor.AddObservation(Vector3.Dot(beakTip.forward.normalized, -nearestFlower.FlowerUpVector.normalized));
+    // Vector from beak tip to the nearest flower.
+    Vector3 toFlower = nearestFlower.FlowerCenterPosition - beakTip.position;
+
+    // Observe a normalized vector pointing to the nearest flower (3 observations: x, y, z)
+    // Tells the agent WHERE the target is.
+    sensor.AddObservation(toFlower.normalized);
+
+    // Dot product: is beak in front of flower? (1 observation)
+    // (+1 means directly in front, critical for alignment)
+    sensor.AddObservation(Vector3.Dot(toFlower.normalized, -nearestFlower.FlowerUpVector.normalized));
+
+    // Dot product: is beak pointing at flower? (1 observation)
+    // (+1 means aimed correctly, critical for successful drinking)
+    sensor.AddObservation(Vector3.Dot(beakTip.forward.normalized, -nearestFlower.FlowerUpVector.normalized));
+
+    // Observe relative distance to flower (1 observation)
+    // Provides a sense of scale and distance.
+    sensor.AddObservation(toFlower.magnitude / FlowerArea.AreaDiameter);
+
+    // Observe normalized energy level (1 observation)
+    // Informs the agent's sense of urgency.
+    sensor.AddObservation(currentEnergy / maxEnergy);
+}
 ```
 </details>
 
 ---
-
-### The Challenge of Local Optima
-
-A key challenge in reinforcement learning is avoiding **local optima**—states where an agent receives a stable, positive reward for a behavior that is not the true overall goal. The "staring at the sky" behavior from early tests was a classic example.
-
-However, even in the final design, both agents can fall into simpler local optima. For instance, a Conservative agent might learn that hovering slowly near the ground is the safest way to maximize its reward from the `TimePenalty` and proximity bonus, even if it never drinks. It finds a solution that is "good enough" to get a decent score, but fails to achieve the ultimate goal of winning.
 
 ### Foundations and Academic Context
 
