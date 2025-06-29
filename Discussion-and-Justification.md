@@ -105,6 +105,7 @@ MoveToSafeRandomPosition(inFrontOfFlower);
 **2. Agent Perception Model:** The agent's ability to learn is entirely dependent on the information it receives. Two observations are critical for successful nectar drinking. The first tells the agent if it is positioned correctly *relative* to the flower's opening, while the second tells it if its beak is *aimed* correctly. The negative sign is crucial, as it transforms the flower's `up` vector into an `into` vector for targeting.
 
 <details>
+
 <summary><b>Click to see the Perception Logic in `HummingbirdAgent.CollectObservations()`</b></summary>
 ```csharp
 // Get a vector from the beak tip to the nearest flower
@@ -118,11 +119,9 @@ sensor.AddObservation(Vector3.Dot(toFlower.normalized, **-nearestFlower.FlowerUp
 // This value is +1 when the beak is pointing straight at the nectar.
 sensor.AddObservation(Vector3.Dot(beakTip.forward.normalized, **-nearestFlower.FlowerUpVector.normalized**));
 ```
+
 </details>
 
----
-
-### Foundations and Academic Context
 
 This project stands on the shoulders of existing work.
 -   The initial prototype, agent rigging, and core flight mechanics were based on the **official Unity ML-Agents: Hummingbirds tutorial**, which provided an excellent starting point for the project.
@@ -134,4 +133,5 @@ This project stands on the shoulders of existing work.
 ---
 
 ### Computational Complexity
-_(This section can remain as is)_
+
+The primary computational load during agent decision-making is the `UpdateNearestFlower()` method. In its current implementation, the agent iterates through every flower in its assigned `FlowerArea` to find the closest active one. If N is the number of flowers in an area, the time complexity of this search is **O(N)**. While efficient for the current scale, in an environment with thousands of flowers, a more optimized spatial partitioning structure like a k-d tree could reduce the search complexity to O(log N).
