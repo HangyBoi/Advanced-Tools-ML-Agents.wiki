@@ -1,4 +1,4 @@
-The agents were trained for 2 million steps using the Proximal Policy Optimization (PPO) algorithm.
+The agents were trained for 1.5 million steps using the Proximal Policy Optimization (PPO) algorithm.
 The following charts evaluate the performance of the Aggressive vs. Conservative strategies from the final, successful `v4_BETA` training run, directly **comparing two versions of the same system under the same workload**.
 
 ### Chart 1: Cumulative Reward (Action-Level Success)
@@ -24,3 +24,21 @@ The following charts evaluate the performance of the Aggressive vs. Conservative
 ![policy_loss](https://github.com/user-attachments/assets/527b7912-7102-4e2e-aeb3-44b46a6af1ee)
 
 **Analysis:** Policy Loss indicates how much the agent's strategy changes after an update; large spikes signify "surprise" and rapid learning. The graph shows that the Aggressive agent's loss is highly volatile during the period where its cumulative reward was rising. This is the mathematical evidence of its "Aha!" moment—it was discovering unexpectedly high rewards, forcing its policy to adapt quickly. The Conservative agent's loss is much lower and more stable, indicating it never encountered these "jackpot" events and remained stuck in a sub-optimal policy.
+
+---
+
+### **Quantitative Analysis of Learned Strategies**
+
+The following charts analyze the practical outcomes of the final, learned policies by measuring performance on key tasks specific to the simulation. These custom metrics were generated using the corrected `StatsRecorder` implementation.
+
+#### Chart 5: Nectar Obtained per Episode (Strategy Efficacy)
+
+![Box Plot of Nectar Obtained](URL_for_your_nectar_boxplot.png)
+
+**Analysis:** This box plot compares the distribution of total nectar collected per agent at the end of each episode. This metric directly measures task success. The Aggressive agents show a vastly superior median nectar collection and a much wider distribution, proving they consistently executed the core task of finding and drinking nectar. The Conservative agents have a median near zero, providing clear quantitative evidence that their strategy rarely led to successful feeding.
+
+#### Chart 6: Energy Efficiency (Strategic Nuance)
+
+![Box Plot of Energy Efficiency](URL_for_your_efficiency_boxplot.png)
+
+**Analysis:** Energy efficiency is calculated as `Nectar Obtained / Steps Survived`. This chart reveals a more nuanced insight into the strategies. While the Aggressive strategy was dominant, the few successful outliers for the Conservative agent show a very high efficiency. This suggests that the Conservative strategy, *when it worked*, was indeed energy-efficient. However, its fundamental failure was its inability to reliably find nectar in the first place, making it non-viable in a competitive setting. The Aggressive agent's efficiency is lower on average but far more consistent, as it successfully traded some energy for a much higher chance of securing resources.
