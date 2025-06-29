@@ -68,6 +68,25 @@ public class ConservativeStrategy : IRewardStrategy
 
 ---
 
+### From Discovery to Mastery: Accelerating Learning Through Iteration
+
+A key question in any experiment involving randomness is whether a result is a lucky fluke or a repeatable outcome. To validate the findings and improve the learning efficiency, **multiple training runs were conducted**, with each run building upon the lessons of the last. The results, shown below, provide a powerful narrative of iterative improvement and definitive proof of the Aggressive strategy's inherent advantage.
+
+![Combined Training Runs Graph](URL_WILL_BE_GENERATED_BY_GITHUB)
+*Cumulative reward across three separate training runs. This graph illustrates the evolution of the training process itself, not just the agents.*
+
+As the graph clearly shows, the `Aggressive` agent was successful in all three major iterations, but the **speed of discovery** varied dramatically:
+
+1.  The initial run (**v2/Dark Purple**) represents the baseline. While it eventually discovered the optimal policy and achieved a high reward, its "Aha!" moment was significantly delayed, occurring only after the **1 million step mark**. The agent spent a vast amount of time in a state of inefficient exploration.
+
+2.  The second run (**BETA/Pink**) introduced the first major curriculum refinement: **lesson-based spawning**. By providing the agents with "training wheels" in early lessons, the discovery phase was accelerated, with the breakthrough now occurring around the **800k step mark**.
+
+3.  The final run (**v4/Red**) included all refinements, including a more generous and robust lesson plan with a much higher density of flowers in the initial stages. The effect is dramatic. The agent now masters the core mechanics almost immediately, with its learning curve beginning its steep ascent at approximately **700k steps**.
+
+This does more than prove the `Aggressive` strategy is superior; it demonstrates that **intelligent curriculum design is a critical factor in the efficiency and reliability of reinforcement learning.** By identifying and solving the initial "sparse reward" problem through iterative refinement, we can reliably and rapidly guide an agent to discover complex, optimal behaviors. The Conservative agent, even with these advantages, consistently failed to make this leap, confirming its strategy was fundamentally less suited to this competitive environment.
+
+---
+
 ### Core Technical Justifications
 
 #### Justification for Reinforcement Learning
@@ -117,6 +136,7 @@ sensor.AddObservation(Vector3.Dot(toFlower.normalized, -nearestFlower.FlowerUpVe
 
 // Observe if the agent's beak is aimed correctly into the flower opening
 // This value is +1 when the beak is pointing straight at the nectar.
+// NOTE: The negative sign on FlowerUpVector is critical for correct targeting.
 sensor.AddObservation(Vector3.Dot(beakTip.forward.normalized, -nearestFlower.FlowerUpVector.normalized));
 ```
 </details>
