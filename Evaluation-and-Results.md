@@ -29,6 +29,8 @@ The following charts evaluate the performance of the Aggressive vs. Conservative
 
 ### **Quantitative Analysis of Learned Strategies**
 
+The initial four charts analyzing the learning process are from the v4_BETA run. The subsequent quantitative box plots were generated from a dedicated v4_GAMMA run with corrected statistics tracking.
+
 The following charts analyze the practical outcomes of the final, learned policies by measuring performance on key tasks specific to the simulation. These custom metrics were generated from the `v4_GAMMA` run using the corrected `StatsRecorder` implementation, providing a statistical summary of each strategy's effectiveness.
 
 #### Chart 5: Nectar Obtained per Episode (Strategy Efficacy)
