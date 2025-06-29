@@ -15,7 +15,11 @@ The foundational difference between the strategies was the nature of their proxi
 
 -   The **`Aggressive`** agent's reward function acted as a **"Tractor Beam"**. By providing a strong, short-range reward for being within 2 meters of a flower, it created a powerful incentive to get extremely close. This behavior, while risky, drastically _increased the probability_ of an accidental collision between the agent's beak and the nectar collider. Once this high-value "jackpot" event occurred, the PPO algorithm rapidly reinforced the entire sequence of actions that led to it.
 
+![Aggresive_Showcase](https://github.com/user-attachments/assets/896a7b19-9734-4d3f-958b-afea78a916e4)
+
 -   The **`Conservative`** agent's reward function created a **"Warm Zone."** The weaker, long-range reward encouraged the agent to loiter safely in the general vicinity of flowers. While this is a valid energy-saving tactic, it lacked the strong final incentive to perform the risky, precise approach. Consequently, the agent had a significantly lower probability of making the accidental discovery that was so critical for the Aggressive agent's success.
+
+![Conservative_Showcase](https://github.com/user-attachments/assets/2cd30ab1-6ce0-4acc-8d25-223f0f104553)
 
 This highlights that the agent's behavior is a direct, logical response to its reward function. The final strategies are a result of balancing these competing reward signals:
 
